@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VocabPlay Premium - Learn English with Beautiful Real Images</title>
+    <!-- Tailwind CSS para diseño moderno y adaptativo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tipografía de Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght=300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Iconos de Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .perspective-1000 { perspective: 1000px; }
+        .preserve-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .scrollbar-none::-webkit-scrollbar { display: none; }
+        .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col justify-between transition-colors duration-500">
+
+    <!-- Lienzo para la animación de confeti en celebraciones -->
+    <canvas id="confetti-canvas" class="fixed top-0 left-0 w-full h-full pointer-events-none z-50"></canvas>
+
+    <!-- Encabezado interactivo con colores dinámicos -->
+    <header id="app-header" class="bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600 text-white text-center py-8 px-4 shadow-lg relative transition-all duration-500">
+        <span class="bg-white/20 text-white font-bold text-xs uppercase tracking-wider px-3 py-1 rounded-full inline-block mb-3">Interactive Vocabulary Engine</span>
+        <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight"><i class="fa-solid fa-graduation-cap mr-2"></i>VocabPlay English</h1>
+        <p class="text-sm md:text-base mt-2 opacity-95 max-w-xl mx-auto font-medium">Explore English vocabulary through native pronunciations, high-definition photographs, and fun matching games!</p>
+    </header>
+
+    <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-8 flex flex-col items-center">
+
+        <!-- Selección de Temas de Estudio (Nombres de Categorías en Inglés) -->
+        <div class="w-full mb-6">
+            <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-tags"></i> Choose a Topic
+            </h3>
+            <div class="flex gap-2 overflow-x-auto pb-3 scrollbar-none snap-x">
+                <button onclick="changeCategory('kitchen')" id="cat-kitchen" class="category-tab active snap-start flex items-center gap-2 bg-white border-2 border-transparent px-4 py-3 rounded-full text-sm font-bold shadow-sm hover:translate-y-[-1px] transition-all duration-200 text-slate-600 shrink-0 [&.active]:border-orange-500 [&.active]:text-orange-600 [&.active]:bg-orange-50/50">
+                    <i class="fa-solid fa-utensils text-orange-500 text-lg"></i> Kitchen & Food
+                </button>
+                <button onclick="changeCategory('animals')" id="cat-animals" class="category-tab snap-start flex items-center gap-2 bg-white border-2 border-transparent px-4 py-3 rounded-full text-sm font-bold shadow-sm hover:translate-y-[-1px] transition-all duration-200 text-slate-600 shrink-0 [&.active]:border-emerald-500 [&.active]:text-emerald-600 [&.active]:bg-emerald-50/50">
+                    <i class="fa-solid fa-paw text-emerald-500 text-lg"></i> Wild Animals
+                </button>
+                <button onclick="changeCategory('routine')" id="cat-routine" class="category-tab snap-start flex items-center gap-2 bg-white border-2 border-transparent px-4 py-3 rounded-full text-sm font-bold shadow-sm hover:translate-y-[-1px] transition-all duration-200 text-slate-600 shrink-0 [&.active]:border-rose-500 [&.active]:text-rose-600 [&.active]:bg-rose-50/50">
+                    <i class="fa-solid fa-clock text-rose-500 text-lg"></i> Daily Routine
+                </button>
+                <button onclick="changeCategory('school')" id="cat-school" class="category-tab snap-start flex items-center gap-2 bg-white border-2 border-transparent px-4 py-3 rounded-full text-sm font-bold shadow-sm hover:translate-y-[-1px] transition-all duration-200 text-slate-600 shrink-0 [&.active]:border-blue-500 [&.active]:text-blue-600 [&.active]:bg-blue-50/50">
+                    <i class="fa-solid fa-book-open text-blue-500 text-lg"></i> School Life
+                </button>
+                <button onclick="changeCategory('transport')" id="cat-transport" class="category-tab snap-start flex items-center gap-2 bg-white border-2 border-transparent px-4 py-3 rounded-full text-sm font-bold shadow-sm hover:translate-y-[-1px] transition-all duration-200 text-slate-600 shrink-0 [&.active]:border-cyan-500 [&.active]:text-cyan-600 [&.active]:bg-cyan-50/50">
+                    <i class="fa-solid fa-plane text-cyan-500 text-lg"></i> On the Move
+                </button>
+            </div>
+        </div>
+
+        <!-- Selector de Modos de Juego -->
+        <div class="w-full max-w-xl bg-slate-200/60 p-1.5 rounded-full flex gap-1 mb-8">
+            <button onclick="switchMode('flashcard')" id="mode-flashcard-btn" class="flex-1 py-3 rounded-full text-sm text-slate-500 font-bold flex items-center justify-center gap-2 transition-all duration-300 [&.active]:bg-white [&.active]:text-slate-800 [&.active]:shadow-md active">
+                <i class="fa-regular fa-clone text-lg"></i> Flashcards
+            </button>
+            <button onclick="switchMode('quiz')" id="mode-quiz-btn" class="flex-1 py-3 rounded-full text-sm text-slate-500 font-bold flex items-center justify-center gap-2 transition-all duration-300 [&.active]:bg-white [&.active]:text-slate-800 [&.active]:shadow-md">
+                <i class="fa-solid fa-gamepad text-lg"></i> Practice Game
+            </button>
+        </div>
+
+        <!-- ================= MODO FLASHCARDS (TARJETAS) ================= -->
+        <div class="game-panel w-full max-w-xl block transition-opacity duration-300" id="panel-flashcard">
+            <div class="perspective-1000 w-full h-[400px] mb-6 cursor-pointer" onclick="toggleFlip()">
+                <div class="preserve-3d duration-500 relative w-full h-full" id="flashcard">
+                    
+                    <!-- Cara Frontal (Inglés) -->
+                    <div class="card-face backface-hidden absolute w-full h-full rounded-3xl bg-white border border-slate-100 shadow-xl flex flex-col justify-between p-6 text-center">
+                        <div class="w-full flex-1 flex flex-col items-center justify-center">
+                            <div id="flashcard-image-container" class="w-56 h-56 rounded-2xl bg-slate-100 overflow-hidden relative shadow-inner mb-4">
+                                <div id="image-loading-spinner" class="absolute inset-0 flex items-center justify-center bg-white z-10 transition-opacity duration-300">
+                                    <i class="fa-solid fa-spinner animate-spin text-3xl text-slate-400"></i>
+                                </div>
+                                <img id="flashcard-photo" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105" src="" alt="Vocabulary" onload="hideSpinner()" onerror="handleImageError()">
+                            </div>
+                            <h2 class="text-4xl font-extrabold tracking-tight text-slate-800" id="word-en">Chef</h2>
+                            <span class="text-xs font-bold uppercase tracking-widest text-slate-400 mt-2">English Pronunciation</span>
+                        </div>
+                        <p class="text-xs text-slate-400 font-medium"><i class="fa-solid fa-arrows-rotate animate-pulse mr-1"></i> Tap to see translation</p>
+                    </div>
+
+                    <!-- Cara Trasera (Español) -->
+                    <div id="flashcard-back-face" class="card-face backface-hidden rotate-y-180 absolute w-full h-full rounded-3xl bg-orange-50/20 border border-orange-100 shadow-xl flex flex-col justify-between p-6 text-center">
+                        <div class="w-full flex-1 flex flex-col items-center justify-center">
+                            <div id="backface-icon-container" class="w-24 h-24 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 mb-6">
+                                <i class="fa-solid fa-language text-4xl"></i>
+                            </div>
+                            <h2 id="word-es" class="text-4xl font-extrabold tracking-tight text-orange-700">Cocinero/a</h2>
+                            <span id="word-es-subtitle" class="text-xs font-bold uppercase tracking-widest text-orange-500 mt-2">Spanish Translation</span>
+                        </div>
+                        <p class="text-xs text-slate-400 font-medium"><i class="fa-solid fa-arrows-rotate mr-1"></i> Tap to go back to English</p>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Opciones de Audio -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row gap-4 justify-between items-center mb-6">
+                <select id="accent-selector" onchange="playClickSFX()" class="w-full sm:w-auto border border-slate-200 rounded-lg py-1.5 px-3 text-sm font-semibold bg-white text-slate-700 focus:outline-none">
+                    <option value="en-US">American Accent (US)</option>
+                    <option value="en-GB">British Accent (UK)</option>
+                </select>
+                <select id="speed-selector" onchange="playClickSFX()" class="w-full sm:w-auto border border-slate-200 rounded-lg py-1.5 px-3 text-sm font-semibold bg-white text-slate-700 focus:outline-none">
+                    <option value="0.75">Slower</option>
+                    <option value="0.9" selected>Normal</option>
+                    <option value="1.1">Faster</option>
+                </select>
+            </div>
+
+            <!-- Navegación de Tarjetas -->
+            <div class="flex items-center gap-4 w-full mb-6">
+                <button class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-4 px-6 rounded-2xl transition-all" onclick="prevWord(event)">Previous</button>
+                <button id="main-audio-btn" class="bg-orange-600 text-white rounded-full w-14 h-14 flex items-center justify-center shadow-lg transition-transform active:scale-90" onclick="speakCurrentWord(event)"><i class="fa-solid fa-volume-high"></i></button>
+                <button id="main-next-btn" class="flex-1 bg-orange-600 text-white font-bold py-4 px-6 rounded-2xl transition-all" onclick="nextWord(event)">Next</button>
+            </div>
+            
+            <div class="w-full bg-slate-200 rounded-full h-2 mt-2">
+                <div id="flashcard-progress-bar" class="bg-orange-600 h-2 rounded-full transition-all duration-500" style="width: 0%;"></div>
+            </div>
+            <p id="flashcard-counter" class="text-center text-xs font-semibold text-slate-400 mt-2">Card 1 of X</p>
+
+            <!-- ================= ASISTENTE INTELIGENTE CON GEMINI API ================= -->
+            <div class="w-full mt-8 bg-white border border-slate-100 rounded-3xl p-6 shadow-md transition-all duration-300">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-sparkles text-purple-600 text-lg animate-pulse"></i>
+                        <h4 class="font-extrabold text-slate-800 text-base">AI Tutor with Gemini</h4>
+                    </div>
+                    <span class="text-xs bg-purple-50 text-purple-600 font-bold px-2.5 py-1 rounded-full border border-purple-100">Active ✨</span>
+                </div>
+
+                <div class="flex flex-col gap-4">
+                    <!-- Generador de oraciones AI -->
+                    <div>
+                        <p class="text-xs text-slate-500 mb-2 font-medium">Want to see how this word is used in a real sentence?</p>
+                        <button onclick="generateAISentence()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition-all duration-300 transform active:scale-98">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> ✨ Create Magic Sentence
+                        </button>
+                    </div>
+
+                    <!-- Panel para mostrar resultados de oraciones AI -->
+                    <div id="ai-sentence-result" class="hidden bg-slate-50 border border-slate-100 rounded-2xl p-4 transition-all duration-300">
+                        <div id="ai-sentence-loader" class="hidden flex flex-col items-center justify-center py-6">
+                            <i class="fa-solid fa-spinner animate-spin text-3xl text-purple-600 mb-2"></i>
+                            <p class="text-xs text-slate-500 font-semibold">Gemini is thinking of a sentence for you...</p>
+                        </div>
+                        <div id="ai-sentence-content" class="hidden flex flex-col gap-2">
+                            <div class="flex items-start gap-2">
+                                <span class="bg-indigo-100 text-indigo-700 text-[10px] font-black uppercase px-2 py-0.5 rounded mt-1">EN</span>
+                                <p id="ai-en-sentence" class="text-sm font-bold text-slate-800 leading-snug">Example</p>
+                            </div>
+                            <div class="flex items-start gap-2 border-t border-slate-200/60 pt-2 mt-1">
+                                <span class="bg-amber-100 text-amber-700 text-[10px] font-black uppercase px-2 py-0.5 rounded mt-1">ES</span>
+                                <p id="ai-es-sentence" class="text-sm text-slate-600 leading-snug">Translation</p>
+                            </div>
+                            <div class="bg-purple-50/50 border border-purple-100/50 rounded-xl p-3 mt-2 text-xs text-purple-700">
+                                <p class="font-extrabold mb-1"><i class="fa-solid fa-lightbulb text-amber-500 mr-1"></i> Tutor's Tip:</p>
+                                <p id="ai-fun-tip" class="leading-relaxed">Friendly grammar or pronunciation tip.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Validador de oraciones por IA -->
+                    <div class="border-t border-slate-100 pt-4 mt-2">
+                        <p class="text-xs text-slate-500 mb-2 font-medium">Challenge yourself! Write a sentence in English using the active word:</p>
+                        <div class="flex gap-2">
+                            <input type="text" id="ai-user-sentence-input" placeholder="Write your sentence here..." class="flex-1 min-w-0 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500">
+                            <button onclick="validateUserSentence()" class="bg-purple-100 hover:bg-purple-200 text-purple-700 font-extrabold text-sm px-4 rounded-xl shadow-sm transition-all duration-300 transform active:scale-95 shrink-0 flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-circle-check"></i> ✨ Evaluate
+                            </button>
+                        </div>
+
+                        <!-- Feedback de validación de oraciones -->
+                        <div id="ai-validation-result" class="hidden mt-3 bg-slate-50 border border-slate-100 rounded-2xl p-4 transition-all duration-300">
+                            <div id="ai-validation-loader" class="hidden flex flex-col items-center justify-center py-4">
+                                <i class="fa-solid fa-spinner animate-spin text-2xl text-purple-600 mb-2"></i>
+                                <p class="text-xs text-slate-500 font-semibold">Smart tutor evaluating your sentence...</p>
+                            </div>
+                            <div id="ai-validation-content" class="hidden flex items-start gap-3">
+                                <div id="ai-validation-badge" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0">
+                                    <i id="ai-validation-icon" class="fa-solid"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h5 id="ai-validation-status" class="font-bold text-xs uppercase tracking-wider mb-1">Feedback</h5>
+                                    <p id="ai-validation-feedback" class="text-sm text-slate-700 leading-relaxed"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mensajes de Error Generales del Tutor de IA -->
+                    <div id="ai-error-banner" class="hidden bg-rose-50 border border-rose-100 rounded-xl p-3 text-xs text-rose-700 flex items-start gap-2">
+                        <i class="fa-solid fa-circle-exclamation text-rose-500 mt-0.5"></i>
+                        <p id="ai-error-text">An error occurred while connecting to Gemini AI.</p>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ================= MODO JUEGO DE PRÁCTICA (QUIZ) ================= -->
+        <div class="game-panel w-full max-w-xl hidden transition-opacity duration-300" id="panel-quiz">
+            <div class="bg-white border border-slate-100 rounded-3xl p-6 shadow-xl text-center">
+                <div class="flex justify-between items-center border-b border-slate-100 pb-4 mb-6">
+                    <span id="quiz-score" class="text-sm font-bold px-3 py-1.5 rounded-full">Points: 0</span>
+                    <button id="quiz-audio-btn" class="text-white rounded-full w-10 h-10 flex items-center justify-center shadow-md active:scale-95" onclick="speakQuizWord()"><i class="fa-solid fa-volume-high text-sm"></i></button>
+                    <span id="quiz-streak" class="text-sm font-bold px-3 py-1.5 rounded-full">Streak: 🔥 0</span>
+                </div>
+                <h2 id="quiz-question-word" class="text-4xl font-extrabold text-slate-800 mt-2 mb-6">...</h2>
+                <div class="grid grid-cols-2 gap-4" id="options-container"></div>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2 mt-6">
+                <div id="quiz-progress-bar" class="h-2 rounded-full transition-all duration-500" style="width: 0%;"></div>
+            </div>
+            <p id="quiz-counter" class="text-center text-xs font-semibold text-slate-400 mt-2">Question 1 of X</p>
+        </div>
+    </main>
+
+    <!-- Modal de Celebración de Éxito -->
+    <div id="celebration-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4 hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl text-center transform scale-90 transition-transform duration-300" id="modal-box">
+            <div id="modal-emoji-frame" class="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6 text-3xl animate-bounce">🎉</div>
+            <h3 class="text-2xl font-black text-slate-800">Excellent!</h3>
+            <p class="text-slate-500 mt-2" id="modal-message"></p>
+            <p class="text-lg font-bold text-slate-700 mt-2">Score Obtained: <span id="modal-score" class="font-extrabold text-orange-600">0</span></p>
+            <button id="modal-close-btn" onclick="closeModal()" class="w-full mt-6 text-white font-extrabold py-4 px-6 rounded-2xl shadow-lg transition-transform active:scale-95">Practice another topic</button>
+        </div>
+    </div>
+
+    <footer class="text-center py-6 px-4 text-xs font-medium text-slate-400 bg-white border-t border-slate-100">
+        <p>&copy; 2026 VocabPlay. Interactive Visual English Resource.</p>
+    </footer>
+
+    <script>
+        // Configuración de la API de Gemini (Uso del ambiente interno sin Keys duras)
+        const apiKey = ""; 
+
+        // Sintetizador Web Audio API para efectos de sonido de respuesta de interfaz
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSynthSound(freqs, duration, type = 'sine', delayBetween = 0) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            freqs.forEach((freq, index) => {
+                setTimeout(() => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+                    osc.connect(gain); gain.connect(audioCtx.destination);
+                    osc.start(); osc.stop(audioCtx.currentTime + duration);
+                }, index * delayBetween * 1000);
+            });
+        }
+        function playClickSFX() { playSynthSound([650], 0.08); }
+        function playSuccessSFX() { playSynthSound([523, 659, 783, 1046], 0.15, 'triangle', 0.07); }
+        function playErrorSFX() { playSynthSound([200, 160], 0.25, 'sawtooth', 0.08); }
+        function playFlipSFX() { playSynthSound([420, 560], 0.1, 'sine', 0.03); }
+
+        // Estructuras de Tematización Visual para cada una de las 5 categorías actuales
+        const themes = {
+            kitchen: { grad: "from-orange-500 via-amber-500 to-orange-600", text: "text-orange-600", bg: "bg-orange-50", border: "border-orange-200", button: "bg-orange-600 hover:bg-orange-700", accentLight: "bg-orange-100", accentText: "text-orange-700", accentSub: "text-orange-500", badge: "text-orange-600 bg-orange-50" },
+            animals: { grad: "from-emerald-500 via-teal-500 to-emerald-600", text: "text-emerald-600", bg: "bg-emerald-50", border: "border-emerald-200", button: "bg-emerald-600 hover:bg-emerald-700", accentLight: "bg-emerald-100", accentText: "text-emerald-700", accentSub: "text-emerald-500", badge: "text-emerald-600 bg-emerald-50" },
+            routine: { grad: "from-rose-500 via-pink-500 to-rose-600", text: "text-rose-600", bg: "bg-rose-50", border: "border-rose-200", button: "bg-rose-600 hover:bg-rose-700", accentLight: "bg-rose-100", accentText: "text-rose-700", accentSub: "text-rose-500", badge: "text-rose-600 bg-rose-50" },
+            school: { grad: "from-blue-500 via-sky-500 to-blue-600", text: "text-blue-600", bg: "bg-blue-50", border: "border-blue-200", button: "bg-blue-600 hover:bg-blue-700", accentLight: "bg-blue-100", accentText: "text-blue-700", accentSub: "text-blue-500", badge: "text-blue-600 bg-blue-50" },
+            transport: { grad: "from-cyan-500 via-teal-500 to-cyan-600", text: "text-cyan-600", bg: "bg-cyan-50", border: "border-cyan-200", button: "bg-cyan-600 hover:bg-cyan-700", accentLight: "bg-cyan-100", accentText: "text-cyan-700", accentSub: "text-cyan-500", badge: "text-cyan-600 bg-cyan-50" }
+        };
+
+        // Base de Datos de 5 Categorías Completas (Colores eliminado, vocabulario depurado)
+        const categories = {
+            kitchen: [
+                { word: "Chef", spanish: "Cocinero/a", alt: "", img: "https://images.unsplash.com/photo-1577219491135-ce391730fb2c?auto=format&fit=crop&w=400&q=80" },
+                { word: "Kitchen", spanish: "Cocina", alt: "", img: "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=400&q=80" },
+                { word: "Apple", spanish: "Manzana", alt: "[Image of Manzana]", img: "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?auto=format&fit=crop&w=400&q=80" },
+                { word: "Bread", spanish: "Pan", alt: "[Image of Pan]", img: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=400&q=80" },
+                { word: "Water", spanish: "Agua", alt: "", img: "https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&w=400&q=80" },
+                { word: "Pizza", spanish: "Pizza", alt: "[Image of Pizza]", img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=400&q=80" },
+                { word: "Ice Cream", spanish: "Helado", alt: "[Image of Helado]", img: "https://images.unsplash.com/photo-1501443762994-82bd5dace89a?auto=format&fit=crop&w=400&q=80" },
+                { word: "Cake", spanish: "Pastel", alt: "[Image of Pastel]", img: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=400&q=80" },
+                { word: "Lemon", spanish: "Limón", alt: "[Image of Limón]", img: "https://images.unsplash.com/photo-1590502593747-42a996133562?auto=format&fit=crop&w=400&q=80" },
+                { word: "Cookie", spanish: "Galleta", alt: "", img: "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=400&q=80" },
+                { word: "Milk", spanish: "Leche", alt: "", img: "https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=400&q=80" },
+                { word: "Banana", spanish: "Plátano", alt: "", img: "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?auto=format&fit=crop&w=400&q=80" },
+                { word: "Orange", spanish: "Naranja", alt: "[Image of Naranja]", img: "https://images.unsplash.com/photo-1547514701-42782101795e?auto=format&fit=crop&w=400&q=80" },
+                { word: "Potato", spanish: "Papa / Patata", alt: "", img: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=400&q=80" },
+                { word: "Carrot", spanish: "Zanahoria", alt: "[Image of Zanahoria]", img: "https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?auto=format&fit=crop&w=400&q=80" },
+                { word: "Egg", spanish: "Huevo", alt: "", img: "https://images.unsplash.com/photo-1516448620398-c5f44bf9f441?auto=format&fit=crop&w=400&q=80" },
+                { word: "Strawberry", spanish: "Fresa", alt: "[Image of Fresa]", img: "https://images.unsplash.com/photo-1464965911861-746a04b4bca6?auto=format&fit=crop&w=400&q=80" }
+            ],
+            animals: [
+                { word: "Lion", spanish: "León", alt: "", img: "https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&w=400&q=80" },
+                { word: "Monkey", spanish: "Mono", alt: "[Image of Mono]", img: "https://images.unsplash.com/photo-1540573133985-87b6da6d54a9?auto=format&fit=crop&w=400&q=80" },
+                { word: "Cat", spanish: "Gato", alt: "", img: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=400&q=80" },
+                { word: "Dog", spanish: "Perro", alt: "[Image of Perro]", img: "https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=400&q=80" },
+                { word: "Fish", spanish: "Pez", alt: "[Image of Pez]", img: "https://images.unsplash.com/photo-1524704654690-b56c05c78a00?auto=format&fit=crop&w=400&q=80" },
+                { word: "Horse", spanish: "Caballo", alt: "", img: "https://images.unsplash.com/photo-1553284965-83fd3e82fa5a?auto=format&fit=crop&w=400&q=80" },
+                { word: "Giraffe", spanish: "Jirafa", alt: "", img: "https://images.unsplash.com/photo-1547721064-da6cfb341d50?auto=format&fit=crop&w=400&q=80" },
+                { word: "Tiger", spanish: "Tigre", alt: "[Image of Tigre]", img: "https://images.unsplash.com/photo-1561731216-c3a4d99437d5?auto=format&fit=crop&w=400&q=80" },
+                { word: "Bear", spanish: "Oso", alt: "[Image of Oso]", img: "https://images.unsplash.com/photo-1530595467537-0b5996c41f2d?auto=format&fit=crop&w=400&q=80" },
+                { word: "Rabbit", spanish: "Conejo", alt: "[Image of Conejo]", img: "https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?auto=format&fit=crop&w=400&q=80" },
+                { word: "Fox", spanish: "Zorro", alt: "", img: "https://images.unsplash.com/photo-1474511320723-9a56873867b5?auto=format&fit=crop&w=400&q=80" },
+                { word: "Panda", spanish: "Panda", alt: "[Image of Panda]", img: "https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?auto=format&fit=crop&w=400&q=80" }
+            ],
+            routine: [
+                { word: "School", spanish: "Colegio", alt: "", img: "https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=400&q=80" },
+                { word: "Study", spanish: "Estudiar", alt: "", img: "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=400&q=80" },
+                { word: "Lunch", spanish: "Almorzar", alt: "", img: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=400&q=80" },
+                { word: "Play", spanish: "Jugar", alt: "", img: "https://images.unsplash.com/photo-1502086223501-7ea6ecd79368?auto=format&fit=crop&w=400&q=80" },
+                { word: "Read", spanish: "Leer", alt: "", img: "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=400&q=80" },
+                { word: "Exercise", spanish: "Hacer ejercicio", alt: "", img: "https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=400&q=80" },
+                { word: "Work", spanish: "Trabajar", alt: "", img: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=400&q=80" },
+                { word: "Shower", spanish: "Ducharse", alt: "", img: "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=400&q=80" },
+                { word: "Make the bed", spanish: "Hacer la cama", alt: "", img: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=400&q=80" },
+                { word: "Comb hair", spanish: "Peinarse", alt: "", img: "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=400&q=80" },
+                { word: "Get dressed", spanish: "Vestirse", alt: "", img: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=400&q=80" },
+                { word: "Cook dinner", spanish: "Cocinar la cena", alt: "", img: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=400&q=80" }
+            ],
+            school: [
+                { word: "Book", spanish: "Libro", alt: "", img: "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?auto=format&fit=crop&w=400&q=80" },
+                { word: "Pencil", spanish: "Lápiz", alt: "", img: "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=400&q=80" },
+                { word: "Backpack", spanish: "Mochila", alt: "", img: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=400&q=80" },
+                { word: "Computer", spanish: "Computadora", alt: "", img: "https://images.unsplash.com/photo-1547082299-de196ea013d6?auto=format&fit=crop&w=400&q=80" },
+                { word: "Desk", spanish: "Escritorio", alt: "", img: "https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=400&q=80" },
+                { word: "Paper", spanish: "Papel", alt: "", img: "https://images.unsplash.com/photo-1586075010923-2dd4570fb338?auto=format&fit=crop&w=400&q=80" },
+                { word: "Globe", spanish: "Globo terráqueo", alt: "", img: "https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=400&q=80" }
+            ],
+            transport: [
+                { word: "Car", spanish: "Carro / Coche", alt: "", img: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=400&q=80" },
+                { word: "Bicycle", spanish: "Bicicleta", alt: "", img: "https://images.unsplash.com/photo-1485965120184-e220f721d03e?auto=format&fit=crop&w=400&q=80" },
+                { word: "Airplane", spanish: "Avión", alt: "", img: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=400&q=80" },
+                { word: "Train", spanish: "Tren", alt: "", img: "https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=400&q=80" },
+                { word: "Bus", spanish: "Autobús", alt: "", img: "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=400&q=80" },
+                { word: "Motorcycle", spanish: "Motocicleta", alt: "", img: "https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=400&q=80" }
+            ]
+        };
+
+        let currentCategory = 'kitchen', currentMode = 'flashcard', flashcardIndex = 0, quizIndex = 0, quizScore = 0, quizStreak = 0, isCardFlipped = false;
+
+        function showSpinner() { const s = document.getElementById('image-loading-spinner'); if(s) { s.style.display='flex'; s.classList.remove('opacity-0'); } }
+        function hideSpinner() { const s = document.getElementById('image-loading-spinner'); if(s) { s.classList.add('opacity-0'); setTimeout(()=>s.style.display='none',300); } }
+        function handleImageError() { hideSpinner(); document.getElementById('flashcard-photo').src = `https://placehold.co/400?text=Error`; }
+
+        // Salvaguarda para asegurar que el navegador no arroje errores si falta algún ID dinámico
+        function safeStyle(id, callback) {
+            const el = document.getElementById(id);
+            if (el) {
+                callback(el);
+            }
+        }
+
+        // Aplica el estilo cromático a la interfaz según el tema de estudio seleccionado
+        function applyTheme() {
+            const t = themes[currentCategory];
+            if (!t) return;
+
+            safeStyle('app-header', el => el.className = `bg-gradient-to-r ${t.grad} text-white text-center py-8 px-4 shadow-lg transition-all duration-500`);
+            safeStyle('flashcard-image-container', el => el.className = `w-56 h-56 rounded-2xl bg-slate-100 overflow-hidden relative shadow-inner mb-4 border-4 ${t.border}`);
+            safeStyle('flashcard-back-face', el => el.className = `card-face backface-hidden rotate-y-180 absolute w-full h-full rounded-3xl ${t.bg}/20 border border-orange-100 shadow-xl flex flex-col justify-between p-6 transition-all duration-500`);
+            safeStyle('backface-icon-container', el => el.className = `w-24 h-24 rounded-full ${t.accentLight} flex items-center justify-center ${t.text} mb-6`);
+            safeStyle('word-es', el => el.className = `text-4xl font-extrabold tracking-tight ${t.accentText}`);
+            safeStyle('main-audio-btn', el => el.className = `${t.button} text-white rounded-full w-14 h-14 flex items-center justify-center shadow-lg transition-all duration-500`);
+            safeStyle('main-next-btn', el => el.className = `flex-1 ${t.button} text-white font-bold py-4 px-6 rounded-2xl transition duration-500`);
+            safeStyle('flashcard-progress-bar', el => el.className = `${t.button} h-2 rounded-full transition-all duration-500`);
+            safeStyle('quiz-progress-bar', el => el.className = `${t.button} h-2 rounded-full transition-all duration-500`);
+            safeStyle('quiz-score', el => el.className = `text-sm font-bold ${t.badge} px-3 py-1.5 rounded-full`);
+            safeStyle('quiz-streak', el => el.className = `text-sm font-bold ${t.badge} px-3 py-1.5 rounded-full`);
+            safeStyle('quiz-audio-btn', el => el.className = `${t.button} text-white rounded-full w-10 h-10 flex items-center justify-center shadow-md active:scale-95`);
+            safeStyle('modal-score', el => el.className = `text-2xl font-black ${t.text}`);
+            safeStyle('modal-close-btn', el => el.className = `w-full mt-6 ${t.button} text-white font-extrabold py-4 px-6 rounded-2xl shadow-lg`);
+            safeStyle('modal-emoji-frame', el => el.className = `w-20 h-20 ${t.bg} ${t.text} rounded-full flex items-center justify-center mx-auto mb-6 text-3xl`);
+        }
+
+        function changeCategory(c) { playClickSFX(); currentCategory = c; document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active')); const activeTab = document.getElementById(`cat-${c}`); if(activeTab) activeTab.classList.add('active'); reset(); }
+        function reset() { 
+            flashcardIndex = 0; 
+            quizIndex = 0; 
+            quizScore = 0; 
+            quizStreak = 0; 
+            isCardFlipped = false; 
+            const fc = document.getElementById('flashcard'); 
+            if(fc) fc.classList.remove('rotate-y-180'); 
+            updateFlashcard(); 
+            initQuiz(); 
+            applyTheme(); 
+            // Limpiar resultados anteriores de IA al cambiar categoría
+            safeStyle('ai-sentence-result', el => el.classList.add('hidden'));
+            safeStyle('ai-validation-result', el => el.classList.add('hidden'));
+            safeStyle('ai-error-banner', el => el.classList.add('hidden'));
+            const inputVal = document.getElementById('ai-user-sentence-input');
+            if (inputVal) inputVal.value = '';
+        }
+        function switchMode(m) { playClickSFX(); currentMode = m; safeStyle('mode-flashcard-btn', el => el.classList.toggle('active', m==='flashcard')); safeStyle('mode-quiz-btn', el => el.classList.toggle('active', m==='quiz')); safeStyle('panel-flashcard', el => el.classList.toggle('hidden', m==='quiz')); safeStyle('panel-quiz', el => el.classList.toggle('hidden', m==='flashcard')); reset(); }
+
+        function updateFlashcard() {
+            const catList = categories[currentCategory];
+            if (!catList || catList.length === 0) return;
+            const item = catList[flashcardIndex];
+            showSpinner();
+            safeStyle('word-en', el => el.innerText = item.word);
+            safeStyle('word-es', el => el.innerText = item.spanish);
+            safeStyle('flashcard-photo', el => {
+                el.src = item.img;
+                el.alt = item.alt || item.spanish;
+            });
+            safeStyle('flashcard-progress-bar', el => el.style.width = `${((flashcardIndex+1)/catList.length)*100}%`);
+            safeStyle('flashcard-counter', el => el.innerText = `Card ${flashcardIndex+1} of ${catList.length}`);
+            
+            // Ocultar paneles de IA de la tarjeta anterior al pasar a la siguiente
+            safeStyle('ai-sentence-result', el => el.classList.add('hidden'));
+            safeStyle('ai-validation-result', el => el.classList.add('hidden'));
+            safeStyle('ai-error-banner', el => el.classList.add('hidden'));
+            const inputVal = document.getElementById('ai-user-sentence-input');
+            if (inputVal) inputVal.value = '';
+
+            setTimeout(() => speak(item.word), 350);
+        }
+
+        // Animación de volteo de tarjeta en 3D
+        function toggleFlip() { playFlipSFX(); isCardFlipped = !isCardFlipped; safeStyle('flashcard', el => el.classList.toggle('rotate-y-180', isCardFlipped)); }
+        function speakCurrentWord(e) { if(e) e.stopPropagation(); const catList = categories[currentCategory]; if(catList) speak(catList[flashcardIndex].word); }
+        function nextWord(e) { if(e) e.stopPropagation(); playClickSFX(); isCardFlipped = false; safeStyle('flashcard', el => el.classList.remove('rotate-y-180')); setTimeout(() => { const catList = categories[currentCategory]; if(catList) { flashcardIndex = (flashcardIndex + 1) % catList.length; updateFlashcard(); } }, 150); }
+        function prevWord(e) { if(e) e.stopPropagation(); playClickSFX(); isCardFlipped = false; safeStyle('flashcard', el => el.classList.remove('rotate-y-180')); setTimeout(() => { const catList = categories[currentCategory]; if(catList) { flashcardIndex = (flashcardIndex - 1 + catList.length) % catList.length; updateFlashcard(); } }, 150); }
+
+        // Módulos de síntesis de voz integrados con SpeechSynthesis de HTML5
+        function speak(t) { if ('speechSynthesis' in window) { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = document.getElementById('accent-selector').value; u.rate = parseFloat(document.getElementById('speed-selector').value); window.speechSynthesis.speak(u); } }
+
+        // Inicializador del juego de práctica
+        function initQuiz() {
+            const list = categories[currentCategory];
+            if (!list) return;
+            if (quizIndex >= list.length) { celebrate(); return; }
+            const cur = list[quizIndex];
+            safeStyle('quiz-question-word', el => el.innerText = cur.word);
+            safeStyle('quiz-score', el => el.innerText = `Points: ${quizScore}`);
+            safeStyle('quiz-streak', el => el.innerText = `Streak: 🔥 ${quizStreak}`);
+            let opts = [cur, ...list.filter(i=>i.word!==cur.word).sort(()=>0.5-Math.random()).slice(0,3)].sort(()=>0.5-Math.random());
+            const container = document.getElementById('options-container');
+            if (container) {
+                container.innerHTML = '';
+                opts.forEach(o => {
+                    const b = document.createElement('button');
+                    b.className = 'bg-white border-2 border-slate-200 rounded-2xl p-4 hover:border-slate-400 active:scale-95 transition-all shadow-sm flex flex-col items-center gap-2';
+                    b.onclick = () => check(o, b);
+                    b.innerHTML = `<div class="w-24 h-24 rounded-xl overflow-hidden shadow-inner"><img class="w-full h-full object-cover" src="${o.img}" alt="${o.alt || o.spanish}"></div><span class="font-bold text-slate-700 text-sm mt-1">${o.spanish}</span>`;
+                    container.appendChild(b);
+                });
+            }
+            safeStyle('quiz-progress-bar', el => el.style.width = `${((quizIndex+1)/list.length)*100}%`);
+            safeStyle('quiz-counter', el => el.innerText = `Question ${quizIndex+1} of ${list.length}`);
+            setTimeout(() => speak(cur.word), 350);
+        }
+
+        function speakQuizWord() { const list = categories[currentCategory]; if(list) speak(list[quizIndex].word); }
+        
+        function check(o, b) {
+            const cur = categories[currentCategory][quizIndex];
+            document.querySelectorAll('#options-container button').forEach(btn => btn.style.pointerEvents = 'none');
+            if (o.word === cur.word) { playSuccessSFX(); b.classList.add('border-emerald-500', 'bg-emerald-50'); quizScore += 10 + (quizStreak * 2); quizStreak++; }
+            else { playErrorSFX(); b.classList.add('border-rose-500', 'bg-rose-50'); quizStreak = 0; }
+            setTimeout(() => { quizIndex++; initQuiz(); }, 1500);
+        }
+
+        // Animación de celebración
+        function celebrate() { 
+            playSuccessSFX(); 
+            confettiArr = []; 
+            for(let i=0; i<150; i++) confettiArr.push(new Confetto()); 
+            cancelAnimationFrame(animId); 
+            animConfetti(); 
+            safeStyle('modal-score', el => el.innerText = `${quizScore} pts`); 
+            safeStyle('modal-message', el => el.innerText = `You successfully completed the "${currentCategory.toUpperCase()}" module!`); 
+            safeStyle('celebration-modal', el => {
+                el.className = 'fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4';
+                setTimeout(()=>el.classList.add('opacity-100'), 50);
+            }); 
+        }
+        
+        function closeModal() { 
+            safeStyle('celebration-modal', el => {
+                el.classList.remove('opacity-100'); 
+                setTimeout(()=>{ el.className = 'fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4 hidden'; switchMode('flashcard'); }, 300);
+            });
+        }
+
+        // Sistema dinámico de partículas de confeti
+        const canvas = document.getElementById('confetti-canvas'), ctx = canvas.getContext('2d');
+        let confettiArr = [], animId;
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.addEventListener('resize', resize); resize();
+        class Confetto { constructor() { this.x = Math.random()*canvas.width; this.y = Math.random()*canvas.height-canvas.height; this.r = Math.random()*6+4; this.d = Math.random()*canvas.height; this.color = `hsl(${Math.random()*360},90%,65%)`; this.tilt = Math.random()*10-5; this.tiltAngleIncremental = Math.random()*0.07+0.02; this.tiltAngle = 0; } draw() { ctx.beginPath(); ctx.lineWidth = this.r/2; ctx.strokeStyle = this.color; ctx.moveTo(this.x+this.tilt+this.r/4, this.y); ctx.lineTo(this.x+this.tilt, this.y+this.tilt+this.r/4); ctx.stroke(); } }
+        function animConfetti() { ctx.clearRect(0,0,canvas.width,canvas.height); let active = false; confettiArr.forEach(c => { c.tiltAngle += c.tiltAngleIncremental; c.y += (Math.cos(c.d)+3+c.r/2)/2; c.x += Math.sin(c.tiltAngle); c.tilt = Math.sin(c.tiltAngle-c.r/2)*15; if(c.y < canvas.height) active = true; c.draw(); }); if(active) animId = requestAnimationFrame(animConfetti); }
+
+        // ================= CONEXIÓN DE RED CON BACKOFF EXPONENCIAL Y GEMINI API =================
+        async function callGeminiAPI(payload) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            let delay = 1000;
+            
+            for (let attempt = 0; attempt < 5; attempt++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        return data;
+                    }
+                } catch (error) {
+                    // Reintento silencioso según políticas
+                }
+                await new Promise(resolve => setTimeout(resolve, delay));
+                delay *= 2; // Multiplicador exponencial
+            }
+            throw new Error("No se pudo conectar con el servidor de Gemini AI. Comprueba tu conexión e inténtalo de nuevo.");
+        }
+
+        // 1. Generador de Oraciones de Ejemplo (Example Sentence Generator)
+        async function generateAISentence() {
+            playClickSFX();
+            
+            const catList = categories[currentCategory];
+            if (!catList) return;
+            const item = catList[flashcardIndex];
+
+            // Setup UI para estado cargando
+            safeStyle('ai-error-banner', el => el.classList.add('hidden'));
+            safeStyle('ai-sentence-result', el => el.classList.remove('hidden'));
+            safeStyle('ai-sentence-loader', el => el.classList.remove('hidden'));
+            safeStyle('ai-sentence-content', el => el.classList.add('hidden'));
+
+            const systemPrompt = "Eres un simpático profesor de inglés para niños pequeños. Generas oraciones sencillas, amigables, divertidas y educativas. Tu respuesta siempre debe ser un objeto JSON válido.";
+            const userQuery = `Crea una oración de ejemplo en inglés muy sencilla y divertida para niños utilizando la palabra "${item.word}" (que significa "${item.spanish}"). Proporciona también su traducción exacta al español y un consejo didáctico interactivo de pronunciación o gramática para niños escrito en español.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            sentence: { type: "STRING", description: "The English example sentence" },
+                            translation: { type: "STRING", description: "Spanish translation of the example sentence" },
+                            funTip: { type: "STRING", description: "A friendly, educational tip in Spanish about the word or pronunciation" }
+                        },
+                        required: ["sentence", "translation", "funTip"]
+                    }
+                }
+            };
+
+            try {
+                const result = await callGeminiAPI(payload);
+                const responseText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                
+                if (responseText) {
+                    const parsed = JSON.parse(responseText);
+                    
+                    // Renderizar datos en UI
+                    safeStyle('ai-en-sentence', el => el.innerText = parsed.sentence);
+                    safeStyle('ai-es-sentence', el => el.innerText = parsed.translation);
+                    safeStyle('ai-fun-tip', el => el.innerText = parsed.funTip);
+
+                    // Transición de cargando a contenido
+                    safeStyle('ai-sentence-loader', el => el.classList.add('hidden'));
+                    safeStyle('ai-sentence-content', el => el.classList.remove('hidden'));
+                    playSuccessSFX();
+                } else {
+                    throw new Error("La IA de Gemini devolvió una respuesta vacía.");
+                }
+            } catch (err) {
+                safeStyle('ai-sentence-result', el => el.classList.add('hidden'));
+                safeStyle('ai-error-banner', el => el.classList.remove('hidden'));
+                safeStyle('ai-error-text', el => el.innerText = err.message);
+                playErrorSFX();
+            }
+        }
+
+        // 2. Validador Inteligente de Oraciones Escritas por el Alumno
+        async function validateUserSentence() {
+            playClickSFX();
+            const inputEl = document.getElementById('ai-user-sentence-input');
+            if (!inputEl) return;
+            const userSentence = inputEl.value.trim();
+
+            if (!userSentence) {
+                // Si está vacío, mostrar un aviso interactivo en el banner de error
+                safeStyle('ai-error-banner', el => {
+                    el.classList.remove('hidden');
+                    document.getElementById('ai-error-text').innerText = "Por favor, escribe una oración antes de presionar el botón de evaluar.";
+                });
+                playErrorSFX();
+                return;
+            }
+
+            const catList = categories[currentCategory];
+            if (!catList) return;
+            const item = catList[flashcardIndex];
+
+            // Setup UI para estado cargando
+            safeStyle('ai-error-banner', el => el.classList.add('hidden'));
+            safeStyle('ai-validation-result', el => el.classList.remove('hidden'));
+            safeStyle('ai-validation-loader', el => el.classList.remove('hidden'));
+            safeStyle('ai-validation-content', el => id='ai-validation-content');
+
+            const systemPrompt = "Eres un profesor de inglés para niños sumamente alentador y cariñoso. Evalúas si la oración escrita por el estudiante es gramaticalmente correcta y utiliza correctamente la palabra de estudio especificada. Siempre respondes en formato JSON.";
+            const userQuery = `El estudiante escribió la oración: "${userSentence}" intentando usar la palabra de vocabulario "${item.word}" (que significa "${item.spanish}"). Evalúa la oración. Si tiene errores gramaticales simples, corrígelos amablemente en el feedback. Mantén un tono divertido, motivador y escolar.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            correct: { type: "BOOLEAN", description: "True if the sentence is grammatically correct and uses the word properly, false otherwise" },
+                            feedback: { type: "STRING", description: "Encouraging pedagogical feedback or corrections written in Spanish for the student" }
+                        },
+                        required: ["correct", "feedback"]
+                    }
+                }
+            };
+
+            try {
+                const result = await callGeminiAPI(payload);
+                const responseText = result.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (responseText) {
+                    const parsed = JSON.parse(responseText);
+
+                    // Configurar badge según resultado
+                    const badge = document.getElementById('ai-validation-badge');
+                    const icon = document.getElementById('ai-validation-icon');
+                    const status = document.getElementById('ai-validation-status');
+
+                    if (parsed.correct) {
+                        badge.className = "w-10 h-10 rounded-full flex items-center justify-center shrink-0 bg-emerald-100 text-emerald-700 animate-bounce";
+                        icon.className = "fa-solid fa-face-smile text-lg";
+                        status.innerText = "¡Excelente Trabajo!";
+                        status.className = "font-bold text-xs uppercase tracking-wider mb-1 text-emerald-700";
+                        playSuccessSFX();
+                    } else {
+                        badge.className = "w-10 h-10 rounded-full flex items-center justify-center shrink-0 bg-amber-100 text-amber-700";
+                        icon.className = "fa-solid fa-graduation-cap text-lg";
+                        status.innerText = "Consejo de Aprendizaje";
+                        status.className = "font-bold text-xs uppercase tracking-wider mb-1 text-amber-700";
+                        playSynthSound([350, 280], 0.15, 'triangle', 0.05);
+                    }
+
+                    safeStyle('ai-validation-feedback', el => el.innerText = parsed.feedback);
+
+                    // Transición de cargando a contenido
+                    safeStyle('ai-validation-loader', el => el.classList.add('hidden'));
+                    safeStyle('ai-validation-content', el => el.classList.remove('hidden'));
+                } else {
+                    throw new Error("La IA de Gemini devolvió una respuesta vacía.");
+                }
+            } catch (err) {
+                safeStyle('ai-validation-result', el => el.classList.add('hidden'));
+                safeStyle('ai-error-banner', el => el.classList.remove('hidden'));
+                safeStyle('ai-error-text', el => el.innerText = err.message);
+                playErrorSFX();
+            }
+        }
+
+        window.onload = () => { updateFlashcard(); applyTheme(); };
+    </script>
+</body>
+</html>
